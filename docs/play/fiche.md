@@ -6,9 +6,9 @@
 
 - **Catégorie** : Livres et références
 - **Tags** : bibliothèque, livres, lecture
-- **E-mail de contact** : TODO, une adresse dédiée au projet (pas une adresse personnelle ni professionnelle)
-- **Site web** : TODO, facultatif (page du projet)
-- **Politique de confidentialité** : TODO, URL publique de [confidentialite.md](../confidentialite.md) une fois hébergée
+- **E-mail de contact** : go0glePl4y@proton.me
+- **Site web** : https://github.com/romainbiard/villejuif-mediatheque-android
+- **Politique de confidentialité** : https://romainbiard.github.io/villejuif-mediatheque-android/confidentialite.html (publiée depuis [confidentialite.md](../confidentialite.md) par GitHub Pages)
 
 ## Français (langue par défaut, fr-FR)
 

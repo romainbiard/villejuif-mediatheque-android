@@ -5,6 +5,8 @@
 @exemple\.fr$
 @example\.(com|org|net)$
 ^noreply@anthropic\.com$
+# Public contact address of the project (Play listing, privacy policy)
+^go0glePl4y@proton\.me$
 # Institutional addresses of the library network (public)
 @villejuif\.fr$
 

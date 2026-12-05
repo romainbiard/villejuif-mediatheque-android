@@ -1,12 +1,12 @@
 # Politique de confidentialité de l'app Médiathèque (Android)
 
-*Dernière mise à jour : TODO (date de publication)*
+*Dernière mise à jour : 5 décembre 2026*
 
 Médiathèque est une application **non officielle**, indépendante de la Ville de Villejuif et de son réseau de
 médiathèques. Elle permet aux abonnés d'utiliser le portail public des médiathèques
 ([mediatheque.villejuif.fr](https://mediatheque.villejuif.fr/)) depuis un téléphone ou une tablette Android.
 
-Contact : TODO (adresse e-mail dédiée au projet)
+Contact : go0glePl4y@proton.me
 
 ## En bref
 
@@ -69,13 +69,13 @@ Cette politique peut évoluer avec l'app. La date en haut de la page indique la 
 
 # Médiathèque app privacy policy (Android)
 
-*Last updated: TODO (publication date)*
+*Last updated: December 5, 2026*
 
 Médiathèque is an **unofficial** app, independent from the City of Villejuif and its library network. It lets library
 members use the libraries' public portal ([mediatheque.villejuif.fr](https://mediatheque.villejuif.fr/)) from an
 Android phone or tablet.
 
-Contact: TODO (email address dedicated to the project)
+Contact: go0glePl4y@proton.me
 
 ## In short
 
