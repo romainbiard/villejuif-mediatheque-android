@@ -130,10 +130,10 @@
 
 | Élément | Fichier | Exigence Play |
 |---|---|---|
-| Icône 512 × 512 | à exporter depuis `ic_launcher` (Android Studio › Image Asset) | PNG 32 bits, ≤ 1 Mo |
+| Icône 512 × 512 | [icon-512.png](icon-512.png), tirée de l'icône adaptative (`ic_launcher_foreground`) | PNG, ≤ 1 Mo |
 | Bannière 1024 × 500 | [feature-graphic.png](feature-graphic.png) (source [SVG](feature-graphic.svg)) | brouillon : contient le blason |
 | Téléphone | [screenshots/telephone](screenshots/telephone) : 8 captures 1080 × 1920 | 2 à 8, rapport ≤ 2:1 |
-| Tablette 10 pouces | [screenshots/tablette-10](screenshots/tablette-10) : 2 captures 2560 × 1600 | facultatif, conseillé |
 
 Toutes les captures viennent de la variante **démo** (données fictives : Camille Martin, carte 0012345), en français,
-avec une barre d'état figée (mode démo d'Android, 9:41).
+avec une barre d'état figée (mode démo d'Android, 10:00), l'horloge de l'émulateur calée sur le 4 novembre 2026
+pour que l'agenda ait des animations (sauf Infos, prise à l'heure réelle pour que la carte charge).
