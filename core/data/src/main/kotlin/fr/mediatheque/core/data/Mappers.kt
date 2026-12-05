@@ -130,7 +130,7 @@ internal fun LoanDto.toLoan(): Loan? {
     val due = BokehDates.isoDay(dateDue) ?: return null
     return Loan(
         id = id,
-        title = title,
+        title = cleanSeriesTitle(title),
         author = author,
         dueDate = due,
         library = Library.fromLabel(library),
@@ -142,7 +142,7 @@ internal fun LoanDto.toLoan(): Loan? {
 
 internal fun HoldDto.toHold(rank: Int? = null) = Hold(
     id = id,
-    title = cleanHoldTitle(title),
+    title = cleanSeriesTitle(title),
     statusText = status.orEmpty(),
     pickupLibrary = Library.fromLabel(library),
     pickupLibraryName = library,
@@ -151,8 +151,8 @@ internal fun HoldDto.toHold(rank: Int? = null) = Hold(
     rank = rank
 )
 
-/** Bokeh glues the series and the title together ("Astérix n° 39Astérix et le griffon"). */
-internal fun cleanHoldTitle(title: String): String = title.replaceFirst(Regex("""^(.+? n° \d+)(?=\p{Lu})"""), "$1 · ")
+/** In loans and holds, Bokeh glues the series and the title together ("Astérix n° 39Astérix et le griffon"). */
+internal fun cleanSeriesTitle(title: String): String = title.replaceFirst(Regex("""^(.+? n° \d+)(?=\p{Lu})"""), "$1 · ")
 
 internal fun CalendarEventDto.toEvent(): Event {
     val start = startText?.let(BokehDates::frenchDate)

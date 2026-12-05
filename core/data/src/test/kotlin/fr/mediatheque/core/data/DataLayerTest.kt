@@ -5,6 +5,7 @@
 package fr.mediatheque.core.data
 
 import fr.mediatheque.core.bokeh.BokehError
+import fr.mediatheque.core.bokeh.dto.LoanDto
 import fr.mediatheque.core.bokeh.dto.SearchResponseDto
 import fr.mediatheque.core.bokeh.parser.CopyDto
 import fr.mediatheque.core.model.CopyStatus
@@ -72,9 +73,22 @@ class MapperTest {
     }
 
     @Test
-    fun holdTitlesAreUnglued() {
-        assertEquals("Astérix n° 39 · Astérix et le griffon", cleanHoldTitle("Astérix n° 39Astérix et le griffon"))
-        assertEquals("Murmuration", cleanHoldTitle("Murmuration"))
+    fun seriesTitlesAreUnglued() {
+        assertEquals("Astérix n° 39 · Astérix et le griffon", cleanSeriesTitle("Astérix n° 39Astérix et le griffon"))
+        assertEquals("Murmuration", cleanSeriesTitle("Murmuration"))
+    }
+
+    @Test
+    fun loanTitlesAreUngluedToo() {
+        val loan = LoanDto(
+            id = "100001_4",
+            title = "Astérix n° 39Astérix et le griffon",
+            author = "Jean-Yves Ferri",
+            dateDue = "2026-12-19",
+            library = "PULP Nord",
+            record = null
+        ).toLoan()
+        assertEquals("Astérix n° 39 · Astérix et le griffon", loan?.title)
     }
 }
 
