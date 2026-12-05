@@ -37,9 +37,14 @@ data class AccountDto(
 
     data class LibraryDetails(val id: Int, val label: String)
 
-    data class Permissions(val holdForbidden: Boolean, val digitalResourcesForbidden: Boolean)
+    data class Permissions(
+        val blocked: Boolean,
+        val loanForbidden: Boolean,
+        val holdForbidden: Boolean,
+        val digitalResourcesForbidden: Boolean
+    )
 
-    data class Counters(val loans: Int, val lateLoans: Int, val waitingToBePulled: Int)
+    data class Counters(val loans: Int, val lateLoans: Int, val waitingToBePulled: Int, val debts: Int)
 
     data class Message(val content: String, val unread: Boolean)
 
@@ -84,17 +89,20 @@ data class AccountDto(
                 } ?: LibraryDetails(0, ""),
                 permissions = json.lenientObject("permissions") {
                     Permissions(
+                        blocked = it.lenientFlag("blocked"),
+                        loanForbidden = it.lenientFlag("loan_forbidden"),
                         holdForbidden = it.lenientFlag("hold_forbidden"),
                         digitalResourcesForbidden = it.lenientFlag("digital_resources_forbidden")
                     )
-                } ?: Permissions(holdForbidden = false, digitalResourcesForbidden = false),
+                } ?: Permissions(blocked = false, loanForbidden = false, holdForbidden = false, digitalResourcesForbidden = false),
                 counters = json.lenientObject("counters") {
                     Counters(
                         loans = it.lenientCount("loans"),
                         lateLoans = it.lenientCount("late_loans"),
-                        waitingToBePulled = it.lenientCount("waiting_to_be_pulled")
+                        waitingToBePulled = it.lenientCount("waiting_to_be_pulled"),
+                        debts = it.lenientCount("debts")
                     )
-                } ?: Counters(0, 0, 0),
+                } ?: Counters(0, 0, 0, 0),
                 message = json.lenientObject("message") {
                     Message(content = it.lenientText("content"), unread = it.lenientFlag("unread"))
                 } ?: Message("", unread = false),

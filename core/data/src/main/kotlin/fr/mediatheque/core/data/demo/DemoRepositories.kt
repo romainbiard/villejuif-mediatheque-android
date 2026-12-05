@@ -4,6 +4,8 @@
 
 package fr.mediatheque.core.data.demo
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.mediatheque.core.data.AccountRepository
 import fr.mediatheque.core.data.AgendaRepository
 import fr.mediatheque.core.data.AuthError
@@ -16,6 +18,7 @@ import fr.mediatheque.core.data.HoldRequest
 import fr.mediatheque.core.data.LibraryRepository
 import fr.mediatheque.core.data.ProfileRepository
 import fr.mediatheque.core.data.SessionRepository
+import fr.mediatheque.core.data.chromeUserAgent
 import fr.mediatheque.core.model.Availability
 import fr.mediatheque.core.model.ContactDetails
 import fr.mediatheque.core.model.Credentials
@@ -39,7 +42,7 @@ import fr.mediatheque.core.model.SendingChannel
 import fr.mediatheque.core.model.Suggestion
 import fr.mediatheque.core.model.SuggestionDraft
 import fr.mediatheque.core.model.folded
-import java.time.Instant
+import java.time.Clock
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -75,8 +78,9 @@ class DemoSessionRepository @Inject constructor() : SessionRepository {
     override suspend fun hasCredentials(): Boolean = signedIn
 }
 
+/** [clock] decides which loans are late, against the demo's fixed due dates: tests pin it. */
 @Singleton
-class DemoAccountRepository @Inject constructor() : AccountRepository {
+class DemoAccountRepository @Inject constructor(private val clock: Clock = Clock.systemUTC()) : AccountRepository {
     private val mutex = Mutex()
     private val loans = SampleData.loans.toMutableList()
     private val holds = SampleData.holds.toMutableList()
@@ -92,7 +96,7 @@ class DemoAccountRepository @Inject constructor() : AccountRepository {
         loanIds.map { id ->
             val index = loans.indexOfFirst { it.id == id }
             val loan = loans.getOrNull(index)
-            if (loan == null || loan.dueState(Instant.now()) is Loan.DueState.Late) {
+            if (loan == null || loan.dueState(clock.instant()) is Loan.DueState.Late) {
                 RenewalResult.Refused(id)
             } else {
                 val renewed = loan.copy(dueDate = loan.dueDate.plus(RENEWAL_DAYS, ChronoUnit.DAYS))
@@ -211,9 +215,11 @@ class DemoProfileRepository @Inject constructor() : ProfileRepository {
     override suspend fun setNewsletterSubscribed(isSubscribed: Boolean) = Unit
 }
 
-class DemoDigitalRepository @Inject constructor() : DigitalRepository {
+class DemoDigitalRepository @Inject constructor(@ApplicationContext private val context: Context) : DigitalRepository {
     /** The digital library's public home page: no sign-in in the demo. */
     override suspend fun target(service: DigitalService): HttpUrl = "https://vod.mediatheque-numerique.com/".toHttpUrl()
 
     override fun sessionCookies(): List<Cookie> = emptyList()
+
+    override val userAgent: String get() = chromeUserAgent(context)
 }

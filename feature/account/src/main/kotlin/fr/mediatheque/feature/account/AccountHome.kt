@@ -146,6 +146,9 @@ internal fun AccountHome(
                 refreshError?.let { item { RefreshErrorBanner(it, Modifier.readable()) } }
                 item { LibraryCardSummary(patron, onOpen = { showsCard = true }, modifier = Modifier.readable()) }
                 warning?.let { item { StaleBanner(it, DesignR.drawable.ic_warning, Modifier.readable()) } }
+                if (patron.restrictions.isNotEmpty()) {
+                    item { RestrictionsBanner(patron, onOpenLoans, Modifier.readable()) }
+                }
                 patron.message?.let { message ->
                     item {
                         Surface(
@@ -227,6 +230,56 @@ internal fun AccountHome(
 }
 
 internal fun Modifier.readable() = widthIn(max = 640.dp).fillMaxWidth()
+
+/**
+ * What the account can't do right now and how to lift it: suspended loans and holds after overdue items, unpaid fees,
+ * or a fully blocked account. Only says so: nothing in the app is disabled by it.
+ */
+@Composable
+private fun RestrictionsBanner(patron: Patron, onOpenLoans: () -> Unit, modifier: Modifier = Modifier) {
+    val restrictions = patron.restrictions
+    val title = when {
+        Patron.Restriction.BLOCKED in restrictions -> R.string.restriction_blocked
+        Patron.Restriction.LOANS in restrictions && Patron.Restriction.HOLDS in restrictions -> R.string.restriction_loans_and_holds
+        Patron.Restriction.LOANS in restrictions -> R.string.restriction_loans
+        Patron.Restriction.HOLDS in restrictions -> R.string.restriction_holds
+        else -> R.string.restriction_digital
+    }
+    // The likeliest cause, from the account's counters: the portal doesn't say why.
+    val reason = when {
+        patron.counters.lateLoans > 0 -> R.string.restriction_reason_late
+        patron.counters.debts > 0 -> R.string.restriction_reason_debts
+        else -> R.string.restriction_reason_unknown
+    }
+    Surface(shape = RoundedCornerShape(22.dp), color = MediathequeColors.extended.card, modifier = modifier) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.semantics(mergeDescendants = true) { heading() },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    painterResource(DesignR.drawable.ic_back_hand_filled),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+            }
+            Text(stringResource(reason), style = MaterialTheme.typography.bodyMedium)
+            if (patron.counters.lateLoans > 0) {
+                TextButton(onClick = onOpenLoans, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+                    Text(stringResource(R.string.restriction_see_late_loans))
+                    Icon(
+                        painterResource(DesignR.drawable.ic_chevron_right),
+                        contentDescription = null,
+                        modifier = Modifier.padding(start = 4.dp).size(18.dp)
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun cardWarning(patron: Patron): String? = when {

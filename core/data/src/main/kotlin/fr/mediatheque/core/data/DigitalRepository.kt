@@ -31,6 +31,9 @@ interface DigitalRepository {
 
     /** The web session's cookies, to inject into the WebView that runs the sign-in. */
     fun sessionCookies(): List<Cookie>
+
+    /** Chrome's User-Agent, as every request to the portal: a WebView's own lacks Chrome's reduced form. */
+    val userAgent: String
 }
 
 class PortalDigitalRepository @Inject constructor(private val http: PortalHttpClient, private val session: PortalSession) :
@@ -41,4 +44,6 @@ class PortalDigitalRepository @Inject constructor(private val http: PortalHttpCl
     }
 
     override fun sessionCookies(): List<Cookie> = http.sessionCookies()
+
+    override val userAgent: String get() = http.userAgent
 }

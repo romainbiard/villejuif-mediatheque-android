@@ -111,8 +111,13 @@ internal fun AccountDto.toPatron(): Patron {
         cardExpired = card.expired,
         cardAboutToExpire = card.aboutToExpire,
         cardExpiresInDays = card.expiresIn,
-        permissions = Patron.Permissions(permissions.holdForbidden, permissions.digitalResourcesForbidden),
-        counters = Patron.Counters(counters.loans, counters.lateLoans, counters.waitingToBePulled),
+        permissions = Patron.Permissions(
+            holdForbidden = permissions.holdForbidden,
+            digitalResourcesForbidden = permissions.digitalResourcesForbidden,
+            blocked = permissions.blocked,
+            loanForbidden = permissions.loanForbidden
+        ),
+        counters = Patron.Counters(counters.loans, counters.lateLoans, counters.waitingToBePulled, counters.debts),
         message = message.content.ifEmpty { null },
         hasUnreadMessage = message.unread,
         nickname = identity.nickname?.ifEmpty { null },

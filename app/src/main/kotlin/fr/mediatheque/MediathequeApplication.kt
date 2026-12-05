@@ -15,8 +15,10 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
+import fr.mediatheque.core.bokeh.PortalHttpClient
 import fr.mediatheque.core.data.SessionStore
 import fr.mediatheque.core.notifications.BackgroundSync
 import fr.mediatheque.core.notifications.LocalNotifications
@@ -40,6 +42,9 @@ class MediathequeApplication :
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var portalHttpClient: PortalHttpClient
 
     /** WorkManager starts on demand with Hilt's factory (its default initializer is removed from the manifest). */
     override val workManagerConfiguration: Configuration
@@ -74,8 +79,11 @@ class MediathequeApplication :
     /**
      * Covers and posters stay from one launch to the next: the default cache empties as soon as a search is
      * scrolled through. In the cache folder, which Android may clear when space runs low.
+     * They load with the portal's cookies and Chrome's User-Agent, as in a browser: without BunkerWeb's cookie, an
+     * image on the portal is redirected to its challenge.
      */
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = { portalHttpClient.imageClient })) }
         .diskCache {
             DiskCache.Builder()
                 .directory(cacheDir.resolve("images").toOkioPath())

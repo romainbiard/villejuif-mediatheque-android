@@ -120,6 +120,24 @@ class LenientAccountDecodingTest {
     }
 
     @Test
+    fun accountRestrictionsAndFeesAreRead() {
+        val account = AccountResponseDto.parse(
+            """
+            {"account":{
+              "login":"0012345",
+              "permissions":{"blocked":false,"loan_forbidden":true,"hold_forbidden":"1","digital_resources_forbidden":0},
+              "counters":{"loans":3,"late_loans":2,"waiting_to_be_pulled":0,"debts":"2"}
+            }}
+            """.trimIndent()
+        ).account
+
+        assertFalse(account.permissions.blocked)
+        assertTrue(account.permissions.loanForbidden)
+        assertTrue(account.permissions.holdForbidden)
+        assertEquals(2, account.counters.debts)
+    }
+
+    @Test
     fun accountWithNullsAndNumbersAsStrings() {
         val account = AccountResponseDto.parse(
             """

@@ -29,8 +29,28 @@ sealed class BokehError(message: String) : Exception(message) {
     /** The BunkerWeb anti-bot challenge in front of the portal could not be solved. */
     data object ChallengeFailed : BokehError("Anti-bot challenge not solved")
 
+    /**
+     * The portal is overloaded: its database turns connections away (`Too many connections`, sent with a 200 status)
+     * or the server answers 429/503. Worth retrying a little later.
+     */
+    data object ServerBusy : BokehError("Portal overloaded")
+
     companion object {
         private val unauthorizedMessages = setOf("Autorisation non spécifiée", "Jeton d'autorisation invalide")
+
+        /** Messages MySQL sends when it has no connection left, which the portal prints as the whole page. */
+        private val serverBusyMarkers = listOf("Too many connections", "max_user_connections")
+
+        /** A real page or JSON answer is longer: only short bodies are looked at, to avoid false positives. */
+        private const val SERVER_BUSY_MAX_BODY = 1024
+
+        /** Whether the response says the portal is overloaded rather than giving an answer. */
+        fun isServerBusy(status: Int, body: ByteArray): Boolean {
+            if (status == 429 || status == 503) return true
+            if (body.size >= SERVER_BUSY_MAX_BODY) return false
+            val text = body.decodeToString()
+            return serverBusyMarkers.any { it in text }
+        }
 
         /** Bokeh error contained in a JSON body, or `null` if it is not one. */
         fun fromJson(body: String): BokehError? {

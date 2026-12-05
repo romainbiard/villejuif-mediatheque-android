@@ -20,10 +20,10 @@ import kotlinx.coroutines.launch
 import okhttp3.Cookie
 
 /**
- * A session opened with a provider: the sign-in URL and the portal's cookies, for the WebView.
+ * A session opened with a provider: the sign-in URL, the portal's cookies and its User-Agent, for the WebView.
  * Kept in memory only, never in a route or a saved state: the URL is single-use and may carry personal data (Arte).
  */
-class PortalSession(val offer: DigitalOffer, val url: String, val cookies: List<Cookie>) {
+class PortalSession(val offer: DigitalOffer, val url: String, val cookies: List<Cookie>, val userAgent: String) {
     override fun toString(): String = "PortalSession(${offer.id})"
 }
 
@@ -181,7 +181,7 @@ class DigitalViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val url = digital.target(offer.service)
-                val portal = PortalSession(offer, url.toString(), digital.sessionCookies())
+                val portal = PortalSession(offer, url.toString(), digital.sessionCookies(), digital.userAgent)
                 _state.update { it.copy(portal = portal) }
             } catch (cancellation: CancellationException) {
                 throw cancellation

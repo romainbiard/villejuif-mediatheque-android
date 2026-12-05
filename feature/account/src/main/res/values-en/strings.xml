@@ -65,6 +65,15 @@
     <string name="card_rotate">Rotate the barcode</string>
     <string name="card_brightness">Full brightness while shown</string>
     <string name="card_expired">Your card has expired. Renew it at a library’s front desk.</string>
+    <string name="restriction_blocked">Your account is suspended</string>
+    <string name="restriction_loans_and_holds">Borrowing and holds suspended</string>
+    <string name="restriction_loans">Borrowing suspended</string>
+    <string name="restriction_holds">Holds suspended</string>
+    <string name="restriction_digital">Digital resources suspended</string>
+    <string name="restriction_reason_late">You have overdue items. Return them to lift the restriction.</string>
+    <string name="restriction_reason_debts">Some fees are still unpaid. Ask at the front desk of a library.</string>
+    <string name="restriction_reason_unknown">Ask at the front desk of a library.</string>
+    <string name="restriction_see_late_loans">See my overdue loans</string>
     <plurals name="card_expires_soon">
         <item quantity="one">Your card expires in %d day. Renew it at the front desk.</item>
         <item quantity="other">Your card expires in %d days. Renew it at the front desk.</item>

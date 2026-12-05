@@ -51,6 +51,9 @@ sealed interface LoadError {
     /** The site answered, but not in the expected format (a field changed, `null` where a value was expected). */
     data object UnreadableAnswer : LoadError
 
+    /** The portal is overloaded and turns requests away for a moment. */
+    data object ServerBusy : LoadError
+
     data object NotLoggedIn : LoadError
 
     data class Other(val detail: String) : LoadError
@@ -69,6 +72,8 @@ sealed interface LoadError {
             AuthError.SessionNotOpened, BokehError.ChallengeFailed -> SiteUnavailable
 
             is BokehError.Http -> SiteUnavailable
+
+            BokehError.ServerBusy -> ServerBusy
 
             is BokehError.UnexpectedFormat -> UnreadableAnswer
 

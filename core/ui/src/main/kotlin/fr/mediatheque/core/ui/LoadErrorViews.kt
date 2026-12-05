@@ -42,6 +42,12 @@ private val LoadError.text: ErrorText
             DesignR.drawable.ic_error
         )
 
+        LoadError.ServerBusy -> ErrorText(
+            R.string.error_server_busy_title,
+            R.string.error_server_busy_message,
+            DesignR.drawable.ic_hourglass_empty
+        )
+
         LoadError.SiteUnavailable, is LoadError.Other ->
             ErrorText(R.string.error_site_unavailable_title, R.string.error_site_unavailable_message, DesignR.drawable.ic_error)
     }

@@ -63,7 +63,7 @@ class AccountViewModelsTest {
     }
 
     /** The demo account, made to fail on demand. */
-    private class FlakyAccount(private val demo: AccountRepository = DemoAccountRepository()) : AccountRepository by demo {
+    private class FlakyAccount(private val demo: AccountRepository) : AccountRepository by demo {
         var offline = false
 
         override suspend fun loans(): List<Loan> = if (offline) throw UnknownHostException() else demo.loans()
@@ -86,7 +86,7 @@ class AccountViewModelsTest {
 
     @Test
     fun loansAreGroupedByUrgency() = runTest {
-        val account = FlakyAccount()
+        val account = FlakyAccount(DemoAccountRepository(clock))
         val viewModel = LoansViewModel(account, snapshots, sync(account), clock)
         advanceUntilIdle()
         val sections = viewModel.state.value.sections
@@ -96,7 +96,7 @@ class AccountViewModelsTest {
 
     @Test
     fun aLateLoanIsRefusedAndTheOthersRenewed() = runTest {
-        val account = FlakyAccount()
+        val account = FlakyAccount(DemoAccountRepository(clock))
         val viewModel = LoansViewModel(account, snapshots, sync(account), clock)
         advanceUntilIdle()
         viewModel.renewAll()
@@ -113,7 +113,7 @@ class AccountViewModelsTest {
     @Test
     fun offlineTheSnapshotStaysWithAWarning() = runTest {
         snapshots.save(AccountSnapshot(SampleData.loans, SampleData.holds, clock.instant()))
-        val account = FlakyAccount().apply { offline = true }
+        val account = FlakyAccount(DemoAccountRepository(clock)).apply { offline = true }
         val viewModel = LoansViewModel(account, snapshots, sync(account), clock)
         advanceUntilIdle()
         assertTrue(viewModel.state.value.loans is LoadState.Loaded)
@@ -126,7 +126,7 @@ class AccountViewModelsTest {
 
     @Test
     fun withoutSnapshotOfflineIsAnError() = runTest {
-        val account = FlakyAccount().apply { offline = true }
+        val account = FlakyAccount(DemoAccountRepository(clock)).apply { offline = true }
         val viewModel = HoldsViewModel(account, snapshots)
         advanceUntilIdle()
         assertEquals(LoadState.Failed(LoadError.Offline), viewModel.state.value.holds)
@@ -134,7 +134,7 @@ class AccountViewModelsTest {
 
     @Test
     fun holdsAreSplitAndCancelled() = runTest {
-        val viewModel = HoldsViewModel(FlakyAccount(), snapshots)
+        val viewModel = HoldsViewModel(FlakyAccount(DemoAccountRepository(clock)), snapshots)
         advanceUntilIdle()
         assertEquals(listOf("Murmuration"), viewModel.state.value.ready.map { it.title })
         assertEquals(1, viewModel.state.value.waiting.size)

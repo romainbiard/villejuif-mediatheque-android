@@ -20,6 +20,7 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.robolectric.RuntimeEnvironment
 
 class DigitalScreenshotTest : ScreenshotTest() {
     @get:Rule
@@ -43,7 +44,7 @@ class DigitalScreenshotTest : ScreenshotTest() {
     fun services() {
         val sessions = demoSessionStore(settingsStore(storeScope, folder.root), TestClock(Paris.instant(2026, 11, 17, 12)))
         runBlocking { sessions.restore() }
-        val viewModel = DigitalViewModel(DemoDigitalRepository(), NoApps, sessions)
+        val viewModel = DigitalViewModel(DemoDigitalRepository(RuntimeEnvironment.getApplication()), NoApps, sessions)
         capture("digital", ScreenshotVariant.PHONE + ScreenshotVariant.TABLET) { DigitalScreen(viewModel, onOpenAccount = {}) }
     }
 }

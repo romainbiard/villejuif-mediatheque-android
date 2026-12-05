@@ -8,6 +8,8 @@
     <string name="error_site_unavailable_message">Try again in a moment.</string>
     <string name="error_unreadable_title">Unexpected answer from the website</string>
     <string name="error_unreadable_message">The website answered, but the app can’t read its answer yet. Try again later.</string>
+    <string name="error_server_busy_title">The library website is overloaded</string>
+    <string name="error_server_busy_message">Too many connections at once. Try again in a minute.</string>
     <string name="error_retry">Try again</string>
     <string name="stale_offline">Offline · last saved data</string>
     <string name="stale_not_updated">Couldn’t update · last saved data</string>

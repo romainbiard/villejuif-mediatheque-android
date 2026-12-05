@@ -31,16 +31,42 @@ data class Patron(
     val postalAddress: String? = null,
     val newsletterSubscribed: Boolean = false
 ) {
+    /**
+     * The new flags default to `false`: a patron saved in the vault by an earlier version has none of them, and still
+     * loads.
+     */
     @Serializable
-    data class Permissions(val holdForbidden: Boolean, val digitalResourcesForbidden: Boolean)
+    data class Permissions(
+        val holdForbidden: Boolean,
+        val digitalResourcesForbidden: Boolean,
+        /** The whole account is suspended. */
+        val blocked: Boolean = false,
+        val loanForbidden: Boolean = false
+    )
 
     @Serializable
     data class Counters(
         val loans: Int,
         val lateLoans: Int,
         /** Holds waiting to be picked up. */
-        val waitingToBePulled: Int
+        val waitingToBePulled: Int,
+        /** Unpaid fees. Missing from a patron saved by an earlier version. */
+        val debts: Int = 0
     )
+
+    /** What the account can't do right now, worst first; empty when nothing is restricted. */
+    val restrictions: List<Restriction>
+        get() = if (permissions.blocked) {
+            listOf(Restriction.BLOCKED)
+        } else {
+            buildList {
+                if (permissions.loanForbidden) add(Restriction.LOANS)
+                if (permissions.holdForbidden) add(Restriction.HOLDS)
+                if (permissions.digitalResourcesForbidden) add(Restriction.DIGITAL)
+            }
+        }
+
+    enum class Restriction { BLOCKED, LOANS, HOLDS, DIGITAL }
 
     /** "Camille Martin": the site writes the last name in capitals ("MARTIN-DUPONT" → "Martin-Dupont"). */
     val displayName: String get() = "$firstName ${lastName.capitalizedWords()}"

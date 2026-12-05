@@ -61,6 +61,28 @@ class AccountScreenshotTest : ScreenshotTest() {
         )
     }
 
+    /** Borrowing and holds suspended after an overdue loan: the banner under the card says why and links to the loans. */
+    @Test
+    fun restrictions() = capture("account_restrictions", listOf(ScreenshotVariant.LIGHT, ScreenshotVariant.LARGE_FONT)) {
+        AccountHome(
+            patron = SampleData.patron.copy(
+                permissions = SampleData.patron.permissions.copy(holdForbidden = true, loanForbidden = true)
+            ),
+            snapshot = snapshot,
+            refreshError = null,
+            isRefreshing = false,
+            unread = 0,
+            now = clock.instant(),
+            onShown = {},
+            onRefresh = {},
+            onSignOut = {},
+            onOpenLoans = {},
+            onOpenHolds = {},
+            onOpenNotifications = {},
+            linkGroups = accountLinkGroups {}
+        )
+    }
+
     @Test
     fun login() {
         val settings = settingsStore(storeScope, folder.root)

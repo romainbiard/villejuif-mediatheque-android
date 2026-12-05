@@ -59,6 +59,9 @@ internal class PortalWebViewController private constructor(
     private val profileName: String?
 ) {
     fun load(session: PortalSession) {
+        // A WebView's own User-Agent is not Chrome's (`; wv`, `Version/4.0`, full version): send the portal's, like
+        // every other request.
+        webView.settings.userAgentString = session.userAgent
         // Each portal cookie is set for its own domain only: none is offered to the provider's hosts.
         for (cookie in session.cookies) {
             val scheme = if (cookie.secure) "https" else "http"

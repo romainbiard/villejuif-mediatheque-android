@@ -214,3 +214,32 @@ class BokehDatesTest {
         assertNull(BokehDates.frenchDate("31/02/2026"))
     }
 }
+
+class PatronRestrictionsTest {
+    private fun patron(permissions: Patron.Permissions) = SampleData.patron.copy(permissions = permissions)
+
+    @Test
+    fun overdueItemsSuspendLoansAndHolds() {
+        val patron = patron(Patron.Permissions(holdForbidden = true, digitalResourcesForbidden = false, loanForbidden = true))
+        assertEquals(listOf(Patron.Restriction.LOANS, Patron.Restriction.HOLDS), patron.restrictions)
+        assertTrue(SampleData.patron.restrictions.isEmpty())
+    }
+
+    @Test
+    fun aBlockedAccountSaysOnlyThat() {
+        val patron =
+            patron(Patron.Permissions(holdForbidden = true, digitalResourcesForbidden = true, blocked = true, loanForbidden = true))
+        assertEquals(listOf(Patron.Restriction.BLOCKED), patron.restrictions)
+    }
+
+    @Test
+    fun aPatronSavedByThePreviousVersionStillLoads() {
+        // As the vault held it before the restrictions: no `blocked`, `loanForbidden` nor `debts`.
+        val saved = Json.encodeToString(Patron.serializer(), SampleData.patron)
+            .replace(Regex(""","(blocked|loanForbidden|debts)":[^,}]+"""), "")
+        assertFalse(saved.contains("debts"))
+        val patron = Json.decodeFromString(Patron.serializer(), saved)
+        assertTrue(patron.restrictions.isEmpty())
+        assertEquals(0, patron.counters.debts)
+    }
+}

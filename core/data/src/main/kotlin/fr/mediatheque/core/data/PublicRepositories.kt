@@ -19,6 +19,8 @@ import fr.mediatheque.core.model.SearchQuery
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.builtins.ListSerializer
 
 // The portal's public data: no account needed.
@@ -46,12 +48,18 @@ class PortalCatalogRepository @Inject constructor(private val http: PortalHttpCl
     override suspend fun availability(recordId: Int): Availability =
         // Must stay close to real time: 2 minutes, just enough not to reload it while scrolling.
         cache.value("availability-$recordId", 2.minutes, Availability.serializer(), persist = false) {
-            val badge = HtmlParsers.availability(http.string(Endpoint.availability(recordId)))
+            val html = availabilityPermits.withPermit { http.string(Endpoint.availability(recordId)) }
+            val badge = HtmlParsers.availability(html)
             Availability(badge.label, badge.isAvailable)
         }
 
     override suspend fun copies(recordId: Int): List<LiveCopy> =
         HtmlParsers.copies(http.string(Endpoint.copies(recordId))).map { it.toLiveCopy() }
+
+    private companion object {
+        /** A page of results asks for one badge per record: two at a time, not ten at once. */
+        val availabilityPermits = Semaphore(2)
+    }
 }
 
 /** Agenda: the list comes from the agenda page (the `/api/agenda` API has no dates), the details from each event's iCal. */

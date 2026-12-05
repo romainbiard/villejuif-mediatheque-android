@@ -71,9 +71,9 @@ class AccountSyncWorker @AssistedInject constructor(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            // Offline or site down: try again later. Anything else waits for the next period.
+            // Offline, site down or overloaded: try again later. Anything else waits for the next period.
             when (LoadError.from(error)) {
-                LoadError.Offline, LoadError.SiteUnavailable -> Result.retry()
+                LoadError.Offline, LoadError.SiteUnavailable, LoadError.ServerBusy -> Result.retry()
                 else -> Result.failure()
             }
         }

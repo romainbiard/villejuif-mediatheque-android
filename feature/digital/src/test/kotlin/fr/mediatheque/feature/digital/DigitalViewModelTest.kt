@@ -101,6 +101,8 @@ class DigitalViewModelTest {
         }
 
         override fun sessionCookies(): List<Cookie> = emptyList()
+
+        override val userAgent = "Chrome"
     }
 
     private suspend fun TestScope.viewModel(

@@ -18,6 +18,7 @@ import fr.mediatheque.core.model.Loan
 import fr.mediatheque.core.model.Patron
 import fr.mediatheque.core.model.RenewalResult
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -44,17 +45,26 @@ interface AccountRepository {
     suspend fun placeHold(request: HoldRequest, pickup: Library): String
 }
 
+@Singleton
 class PortalAccountRepository @Inject constructor(private val http: PortalHttpClient, private val session: PortalSession) :
     AccountRepository {
+    // Several screens and the background sync can ask for the same list at the same moment: they share one request.
+    private val sharedLoans = SharedRequest<List<Loan>>()
+    private val sharedHolds = SharedRequest<List<Hold>>()
+
     override suspend fun patron(): Patron = session.perform {
         http.decode(Endpoint.ACCOUNT, AccountResponseDto::parse).account.toPatron()
     }
 
-    override suspend fun loans(): List<Loan> = session.perform {
+    override suspend fun loans(): List<Loan> = sharedLoans.value(::fetchLoans)
+
+    private suspend fun fetchLoans(): List<Loan> = session.perform {
         http.decode(Endpoint.LOANS, LoansResponseDto::parse).loans.mapNotNull { it.toLoan() }
     }
 
-    override suspend fun holds(): List<Hold> = session.perform {
+    override suspend fun holds(): List<Hold> = sharedHolds.value(::fetchHolds)
+
+    private suspend fun fetchHolds(): List<Hold> = session.perform {
         val dtos = http.decode(Endpoint.HOLDS, HoldsResponseDto::parse).holds
         val patronId = dtos.firstOrNull()?.id?.substringBefore('_') ?: return@perform emptyList()
         // The rank only exists in the HTML; the holds still show without it.
@@ -74,7 +84,8 @@ class PortalAccountRepository @Inject constructor(private val http: PortalHttpCl
         val patronId = loanIds.firstOrNull()?.substringBefore('_') ?: return emptyList()
         val before = loans().associate { it.id to it.dueDate }
         session.perform { http.bytes(Endpoint.renewLoans(patronId, loanIds)) }
-        val after = loans().associate { it.id to it.dueDate }
+        // Not shared: a request started before the renewal would still show the old due dates.
+        val after = fetchLoans().associate { it.id to it.dueDate }
         return loanIds.map { id ->
             val newDue = after[id]
             val oldDue = before[id]

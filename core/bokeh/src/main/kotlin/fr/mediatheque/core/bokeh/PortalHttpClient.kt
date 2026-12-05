@@ -9,6 +9,10 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.random.Random
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -16,6 +20,7 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Cookie
 import okhttp3.CookieJar
+import okhttp3.Dispatcher
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -47,14 +52,38 @@ class PortalHttpClient(
     val baseUrl: HttpUrl = VILLEJUIF_BASE_URL,
     val userAgent: String = DEFAULT_USER_AGENT,
     private val challengeSolver: ChallengeSolver = ChallengeSolver.Unavailable,
-    okHttpClient: OkHttpClient = OkHttpClient()
+    okHttpClient: OkHttpClient = OkHttpClient(),
+    /** Pause before the single retry of a read the overloaded portal turned away. */
+    private val busyRetryDelay: Duration = 1500.milliseconds
 ) {
     private val cookieJar = MemoryCookieJar()
     private val client: OkHttpClient = okHttpClient.newBuilder()
         .cookieJar(cookieJar)
+        // The portal handles a session's requests one at a time and runs short of database connections under load:
+        // a few requests at once are enough and spare it bursts.
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = MAX_REQUESTS_PER_HOST })
+        // Some pages (the agenda) take close to 20 s when the portal is under load.
         .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .build()
+
+    /**
+     * For covers and posters: the portal's cookies and the same User-Agent, as a browser sends a site's cookies with
+     * its images. Without BunkerWeb's cookie, an image URL on the portal is redirected to `/challenge`. The cookie jar
+     * only offers each cookie to its own domain: images hosted elsewhere get none. Its own dispatcher: images don't
+     * wait behind the portal's pages.
+     */
+    val imageClient: OkHttpClient = okHttpClient.newBuilder()
+        .cookieJar(cookieJar)
+        .addInterceptor { chain ->
+            chain.proceed(
+                chain.request().newBuilder()
+                    .header("User-Agent", userAgent)
+                    .header("Accept-Language", ACCEPT_LANGUAGE)
+                    .build()
+            )
+        }
         .build()
 
     /** Shared by requests that hit the challenge at the same time: it is solved only once. */
@@ -66,7 +95,18 @@ class PortalHttpClient(
 
     // Requests
 
-    suspend fun bytes(endpoint: Endpoint): ByteArray {
+    suspend fun bytes(endpoint: Endpoint): ByteArray = try {
+        attempt(endpoint)
+    } catch (busy: BokehError.ServerBusy) {
+        // Never for a POST, which may have been carried out.
+        if (endpoint.method != Endpoint.Method.GET) throw busy
+        // Load spikes are short: one more try after a pause, with jitter so that the requests turned away together
+        // don't all come back at the same moment.
+        delay(busyRetryDelay * Random.nextDouble(1.0, 1.5))
+        attempt(endpoint)
+    }
+
+    private suspend fun attempt(endpoint: Endpoint): ByteArray {
         val generation = challengeGeneration
         var response = execute(endpoint)
         challengeUrl(response)?.let { url ->
@@ -80,6 +120,7 @@ class PortalHttpClient(
             // A protected page redirected us to the login.
             throw BokehError.Unauthorized
         }
+        if (BokehError.isServerBusy(response.status, response.body)) throw BokehError.ServerBusy
         if (response.status !in 200..399) throw BokehError.Http(response.status)
         if (response.isJson || endpoint.isAjax) {
             BokehError.fromJson(response.body.decodeToString())?.let { throw it }
@@ -129,7 +170,7 @@ class PortalHttpClient(
         val builder = Request.Builder()
             .url(endpoint.url(baseUrl))
             .header("User-Agent", userAgent)
-            .header("Accept-Language", "fr-FR,fr;q=0.9")
+            .header("Accept-Language", ACCEPT_LANGUAGE)
         if (endpoint.isAjax) builder.header("X-Requested-With", "XMLHttpRequest")
         if (endpoint.method == Endpoint.Method.POST) {
             builder
@@ -172,9 +213,13 @@ class PortalHttpClient(
 
     companion object {
         val VILLEJUIF_BASE_URL: HttpUrl = "https://mediatheque.villejuif.fr/".toHttpUrl()
-        const val DEFAULT_USER_AGENT = "MediathequesVillejuif-Android/1.0"
+
+        /** Chrome's, on a phone: the app passes the one measured on the device (see [ChromeUserAgent]). */
+        val DEFAULT_USER_AGENT = ChromeUserAgent.string(isTablet = false, majorVersion = ChromeUserAgent.FALLBACK_MAJOR_VERSION)
         const val CHALLENGE_PATH = "/challenge"
-        private const val TIMEOUT_SECONDS = 20L
+        private const val TIMEOUT_SECONDS = 30L
+        private const val MAX_REQUESTS_PER_HOST = 3
+        private const val ACCEPT_LANGUAGE = "fr-FR,fr;q=0.9"
         private val FORM_MEDIA_TYPE = "application/x-www-form-urlencoded".toMediaType()
 
         /** Form body: spaces as `+`, everything except ASCII letters and digits and `-._*` encoded in UTF-8. */

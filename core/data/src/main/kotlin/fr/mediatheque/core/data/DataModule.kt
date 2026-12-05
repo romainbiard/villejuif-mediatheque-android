@@ -22,10 +22,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
-    /** A single shared transport: it carries the session cookie. */
+    /** A single shared transport: it carries the session cookie, and Chrome's User-Agent on this device. */
     @Provides
     @Singleton
-    fun portalHttpClient(solver: WebViewChallengeSolver) = PortalHttpClient(challengeSolver = solver)
+    fun portalHttpClient(@ApplicationContext context: Context, solver: WebViewChallengeSolver) =
+        PortalHttpClient(userAgent = chromeUserAgent(context), challengeSolver = solver)
 
     /** Public data only, in the app's cache folder: Android may clear it at any time. */
     @Provides

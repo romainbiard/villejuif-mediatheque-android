@@ -69,6 +69,15 @@
     <string name="card_rotate">Pivoter le code-barres</string>
     <string name="card_brightness">Luminosité au maximum pendant l’affichage</string>
     <string name="card_expired">Votre carte a expiré. Renouvelez-la à l’accueil d’une médiathèque.</string>
+    <string name="restriction_blocked">Votre compte est suspendu</string>
+    <string name="restriction_loans_and_holds">Emprunts et réservations suspendus</string>
+    <string name="restriction_loans">Emprunts suspendus</string>
+    <string name="restriction_holds">Réservations suspendues</string>
+    <string name="restriction_digital">Accès au numérique suspendu</string>
+    <string name="restriction_reason_late">Vous avez des documents en retard. Rendez-les pour lever la restriction.</string>
+    <string name="restriction_reason_debts">Des frais restent à régler. Renseignez-vous à l’accueil d’une médiathèque.</string>
+    <string name="restriction_reason_unknown">Renseignez-vous à l’accueil d’une médiathèque.</string>
+    <string name="restriction_see_late_loans">Voir mes prêts en retard</string>
     <plurals name="card_expires_soon">
         <item quantity="one">Votre carte expire dans %d jour. Renouvelez-la à l’accueil.</item>
         <item quantity="other">Votre carte expire dans %d jours. Renouvelez-la à l’accueil.</item>

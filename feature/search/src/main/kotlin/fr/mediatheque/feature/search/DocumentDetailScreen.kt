@@ -139,7 +139,7 @@ internal fun DocumentDetailScreen(viewModel: DocumentDetailViewModel, onBack: ()
 
                 if (!document.kind.isDigital) {
                     val patron = (session as? SessionStore.State.LoggedIn)?.patron
-                    if (patron?.permissions?.holdForbidden == true) {
+                    if (patron != null && (patron.permissions.holdForbidden || patron.permissions.blocked)) {
                         Text(
                             stringResource(R.string.hold_forbidden),
                             style = MaterialTheme.typography.bodyMedium,

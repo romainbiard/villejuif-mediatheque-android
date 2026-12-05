@@ -9,6 +9,8 @@
     <string name="error_site_unavailable_message">Réessayez dans un instant.</string>
     <string name="error_unreadable_title">Réponse inattendue du site</string>
     <string name="error_unreadable_message">Le site a répondu, mais l’app ne sait pas encore lire sa réponse. Réessayez plus tard.</string>
+    <string name="error_server_busy_title">Le site de la médiathèque est surchargé</string>
+    <string name="error_server_busy_message">Trop de connexions en même temps. Réessayez dans une minute.</string>
     <string name="error_retry">Réessayer</string>
     <string name="stale_offline">Hors ligne · dernières données enregistrées</string>
     <string name="stale_not_updated">Mise à jour impossible · dernières données enregistrées</string>
