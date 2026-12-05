@@ -80,7 +80,10 @@ class DemoSessionRepository @Inject constructor() : SessionRepository {
 
 /** [clock] decides which loans are late, against the demo's fixed due dates: tests pin it. */
 @Singleton
-class DemoAccountRepository @Inject constructor(private val clock: Clock = Clock.systemUTC()) : AccountRepository {
+class DemoAccountRepository @Inject constructor(private val clock: Clock) : AccountRepository {
+    /** With the system clock, for tests that don't depend on which loans are late. Not injected: Hilt allows one. */
+    constructor() : this(Clock.systemUTC())
+
     private val mutex = Mutex()
     private val loans = SampleData.loans.toMutableList()
     private val holds = SampleData.holds.toMutableList()
