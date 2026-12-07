@@ -2,7 +2,7 @@
 <resources>
     <string name="account_title">Mon compte</string>
     <!-- Sign-in -->
-    <string name="login_city">Ville de Villejuif</string>
+    <string name="login_city">Médiathèques de Villejuif</string>
     <string name="login_tagline">Vos prêts, vos réservations et la médiathèque numérique, dans votre poche.</string>
     <string name="login_card_number">Numéro de carte</string>
     <string name="login_card_hint">Au dos de votre carte</string>

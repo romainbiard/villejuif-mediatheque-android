@@ -1,8 +1,8 @@
 # Fiche Play Store (brouillon)
 
-> Brouillon à relire. Le nom « Médiathèque », la mention de Villejuif et le blason ne sont utilisables qu'avec
-> **l'autorisation écrite de la Ville** (décision D7). Sans elle, changez le titre, retirez le blason des visuels, et
-> gardez la mention « non officielle ».
+> Le blason de la Ville n'apparaît nulle part (ni icône, ni bannière, ni app) : Google a refusé la première version
+> pour usurpation d'identité (« Misleading Icon ») à cause de lui. L'icône est un livre ouvert, et la fiche comme la
+> bannière disent que l'app n'est pas officielle.
 
 - **Catégorie** : Livres et références
 - **Tags** : bibliothèque, livres, lecture
@@ -131,7 +131,7 @@
 | Élément | Fichier | Exigence Play |
 |---|---|---|
 | Icône 512 × 512 | [icon-512.png](icon-512.png), tirée de l'icône adaptative (`ic_launcher_foreground`) | PNG, ≤ 1 Mo |
-| Bannière 1024 × 500 | [feature-graphic.png](feature-graphic.png) (source [SVG](feature-graphic.svg)) | brouillon : contient le blason |
+| Bannière 1024 × 500 | [feature-graphic.png](feature-graphic.png) (source [SVG](feature-graphic.svg)) | sans blason, mention « non officielle » |
 | Téléphone | [screenshots/telephone](screenshots/telephone) : 8 captures 1080 × 1920 | 2 à 8, rapport ≤ 2:1 |
 
 Toutes les captures viennent de la variante **démo** (données fictives : Camille Martin, carte 0012345), en français,

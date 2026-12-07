@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 
 // Villejuif's visual identity on Material 3. The brand colors are the website's (--rose, --falu_red…), the same
 // as the iOS app's; the other roles are derived from them. Every text/background pair reaches WCAG AA (4.5:1),
-// checked in both themes. The name, crest and visual identity belong to the City of Villejuif.
+// checked in both themes. The City's crest is deliberately not used: the app is independent from the City.
 
 private object Brand {
     /** The website's `--rose`: main accent (buttons, selected destination, account header). */

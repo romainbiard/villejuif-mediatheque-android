@@ -83,6 +83,6 @@ formulaire de déclaration spéciale à remplir.
 
 ## Autorisation de la Ville (D7)
 
-Avant tout envoi en production, obtenir par écrit l'accord de la Ville de Villejuif pour le nom, la mention des
-médiathèques et le blason. Sans accord : titre neutre, pas de blason dans l'icône ni les visuels, et la mention « non
-officielle » partout. Google peut retirer une app signalée pour usurpation (règlement « Impersonation »).
+Accord de la Ville obtenu pour le nom et la mention des médiathèques. Le blason n'est plus utilisé nulle part : la
+première version a été refusée pour usurpation d'identité (« Misleading Icon ») à cause de l'icône au blason. La fiche,
+la bannière et la description disent que l'app n'est pas officielle.

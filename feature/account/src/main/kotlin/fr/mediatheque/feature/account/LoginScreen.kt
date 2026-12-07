@@ -71,8 +71,8 @@ import com.google.mlkit.vision.barcode.common.Barcode as ScannedBarcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import fr.mediatheque.core.designsystem.R as DesignR
+import fr.mediatheque.core.designsystem.component.AppMark
 import fr.mediatheque.core.designsystem.component.BusyButton
-import fr.mediatheque.core.designsystem.component.VillejuifCrest
 import fr.mediatheque.core.designsystem.theme.MediathequeColors
 import fr.mediatheque.core.model.Credentials
 import kotlinx.coroutines.launch
@@ -122,7 +122,7 @@ internal fun LoginScreen(viewModel: LoginViewModel, modifier: Modifier = Modifie
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        VillejuifCrest(Modifier.size(width = 64.dp, height = 48.dp), tint = Color.White)
+                        AppMark(Modifier.size(44.dp), tint = Color.White)
                         Text(stringResource(R.string.login_city), style = MaterialTheme.typography.titleMedium)
                     }
                     Text(

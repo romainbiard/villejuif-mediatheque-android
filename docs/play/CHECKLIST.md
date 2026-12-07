@@ -5,8 +5,8 @@ Tout ce qui pouvait être préparé sans votre compte l'est dans ce dossier. Ces
 ## Avant tout
 
 1. **Autorisation de la Ville (D7).** Écrire à la Ville de Villejuif (service communication) pour l'usage du nom
-   « Médiathèque », de la mention des médiathèques de Villejuif et du blason. Garder la réponse écrite.
-   Sans accord : changer le titre, refaire l'icône et la bannière sans le blason.
+   « Médiathèque » et de la mention des médiathèques de Villejuif. Garder la réponse écrite. Le blason n'est plus
+   utilisé : Google l'a refusé dans l'icône (usurpation d'identité), même avec l'accord de la Ville.
 2. **Adresse de contact.** Créer une adresse e-mail dédiée au projet, puis remplacer les `TODO` de
    [fiche.md](fiche.md) et de [confidentialite.md](../confidentialite.md).
 3. **Héberger la politique de confidentialité** à une URL publique et stable (GitHub Pages du dépôt, par exemple),

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/icon.png" width="128" alt="Icône de Médiathèque : le blason de Villejuif en blanc sur un disque magenta">
+<img src="docs/readme/icon.png" width="128" alt="Icône de Médiathèque : un livre ouvert blanc sur un disque magenta">
 
 # Médiathèque pour Android
 

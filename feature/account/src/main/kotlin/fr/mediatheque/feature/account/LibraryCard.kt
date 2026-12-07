@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.mediatheque.core.designsystem.R as DesignR
-import fr.mediatheque.core.designsystem.component.VillejuifCrest
+import fr.mediatheque.core.designsystem.component.AppMark
 import fr.mediatheque.core.designsystem.component.isLargeText
 import fr.mediatheque.core.designsystem.theme.MediathequeColors
 import fr.mediatheque.core.domain.Code39
@@ -80,7 +80,7 @@ internal fun Barcode(value: String, modifier: Modifier = Modifier) {
 private const val WIDE_RATIO = 3.0
 
 /**
- * The card on the account's home, as the plastic card: the City's crest, the patron's name and the card's validity on
+ * The card on the account's home, as the plastic card: the app's mark, the patron's name and the card's validity on
  * the brand violet, two discs of the City's colors in the corner, and the barcode on white. Tap it to show it full
  * screen at the front desk.
  */
@@ -113,7 +113,7 @@ internal fun LibraryCardSummary(patron: Patron, onOpen: () -> Unit, modifier: Mo
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        VillejuifCrest(Modifier.size(width = 34.dp, height = 26.dp), tint = Color.White)
+                        AppMark(Modifier.size(26.dp), tint = Color.White)
                         Text(stringResource(R.string.card_title), style = MaterialTheme.typography.labelLarge)
                     }
                     Text(

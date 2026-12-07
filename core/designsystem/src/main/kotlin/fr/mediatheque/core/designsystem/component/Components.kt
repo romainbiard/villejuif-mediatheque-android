@@ -236,11 +236,14 @@ fun BusyButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     }
 }
 
-/** Villejuif's crest, tinted. The name, crest and visual identity belong to the City of Villejuif. */
+/**
+ * The app's mark, an open book, tinted: the same as its icon. Not the City's crest, which would make the app look
+ * official (Google Play's impersonation policy).
+ */
 @Composable
-fun VillejuifCrest(modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.tertiary, contentDescription: String? = null) {
+fun AppMark(modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.tertiary, contentDescription: String? = null) {
     Image(
-        painter = painterResource(R.drawable.villejuif_crest),
+        painter = painterResource(R.drawable.app_mark),
         contentDescription = contentDescription,
         colorFilter = ColorFilter.tint(tint),
         modifier = modifier

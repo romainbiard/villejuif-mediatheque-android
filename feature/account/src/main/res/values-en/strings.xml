@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="account_title">My account</string>
-    <string name="login_city">City of Villejuif</string>
+    <string name="login_city">Villejuif public libraries</string>
     <string name="login_tagline">Your loans, your holds and the digital library, in your pocket.</string>
     <string name="login_card_number">Card number</string>
     <string name="login_card_hint">On the back of your card</string>
